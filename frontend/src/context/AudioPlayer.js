@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 import {
   Box,
   IconButton,
@@ -19,6 +20,8 @@ import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import VolumeDownIcon from "@mui/icons-material/VolumeDown";
 import VolumeUpIcon from "@mui/icons-material/VolumeUp";
+import SkipPreviousIcon from "@mui/icons-material/SkipPrevious";
+import SkipNextIcon from "@mui/icons-material/SkipNext";
 
 const AudioPlayerContext = createContext(null);
 
@@ -31,6 +34,10 @@ const formatTime = (seconds) => {
 
 export const AudioPlayerProvider = ({ children }) => {
   const audioRef = useRef(null);
+  const productsById = useSelector((state) => state.products?.allProducts);
+  const catalog = useMemo(() => Object.values(productsById || {}), [productsById]);
+  const playlistRef = useRef([]);
+  const playlistIndexRef = useRef(-1);
   const [track, setTrack] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -41,12 +48,38 @@ export const AudioPlayerProvider = ({ children }) => {
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
 
+  const makeShuffledPlaylist = useCallback((firstTrack) => {
+    const beatsById = new Map(
+      catalog
+        .filter((product) => product.type?.toLowerCase() === "beat" && product.audioPreviewUrl)
+        .map((product) => [String(product.id), product])
+    );
+    if (firstTrack?.type?.toLowerCase() === "beat" && firstTrack.audioPreviewUrl) {
+      beatsById.set(String(firstTrack.id), { ...beatsById.get(String(firstTrack.id)), ...firstTrack });
+    }
+
+    const beats = Array.from(beatsById.values());
+    const first = beats.find((beat) => String(beat.id) === String(firstTrack?.id));
+    const remaining = beats.filter((beat) => String(beat.id) !== String(firstTrack?.id));
+    for (let i = remaining.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+    }
+    playlistRef.current = first ? [first, ...remaining] : [];
+    playlistIndexRef.current = first ? 0 : -1;
+  }, [catalog]);
+
   const playTrack = useCallback((nextTrack) => {
     if (!nextTrack?.audioPreviewUrl) return;
 
+    if (nextTrack.type?.toLowerCase() === "beat") makeShuffledPlaylist(nextTrack);
+    else {
+      playlistRef.current = [];
+      playlistIndexRef.current = -1;
+    }
     setTrack(nextTrack);
     setIsPlaying(true);
-  }, []);
+  }, [makeShuffledPlaylist]);
 
   const toggleTrack = useCallback((nextTrack) => {
     if (!nextTrack?.audioPreviewUrl) return;
@@ -54,9 +87,42 @@ export const AudioPlayerProvider = ({ children }) => {
     setTrack((currentTrack) => {
       const isSameTrack = currentTrack?.id === nextTrack.id;
       setIsPlaying((wasPlaying) => (isSameTrack ? !wasPlaying : true));
+      if (!isSameTrack) {
+        if (nextTrack.type?.toLowerCase() === "beat") makeShuffledPlaylist(nextTrack);
+        else {
+          playlistRef.current = [];
+          playlistIndexRef.current = -1;
+        }
+      }
       return isSameTrack ? currentTrack : nextTrack;
     });
-  }, []);
+  }, [makeShuffledPlaylist]);
+
+  const playPlaylistTrack = useCallback((direction = 1) => {
+    const playlist = playlistRef.current;
+    if (!playlist.length) return;
+
+    let nextIndex = playlistIndexRef.current + direction;
+    if (nextIndex >= playlist.length) {
+      const currentTrack = playlist[playlistIndexRef.current];
+      makeShuffledPlaylist(currentTrack);
+      const reshuffled = playlistRef.current;
+      // Avoid an immediate repeat at the cycle boundary when there is more than one beat.
+      if (reshuffled.length > 1 && String(reshuffled[0].id) === String(currentTrack?.id)) {
+        [reshuffled[0], reshuffled[1]] = [reshuffled[1], reshuffled[0]];
+      }
+      nextIndex = 0;
+    } else if (nextIndex < 0) {
+      nextIndex = playlist.length - 1;
+    }
+
+    playlistIndexRef.current = nextIndex;
+    setTrack(playlistRef.current[nextIndex]);
+    setIsPlaying(true);
+  }, [makeShuffledPlaylist]);
+
+  const nextTrack = useCallback(() => playPlaylistTrack(1), [playPlaylistTrack]);
+  const previousTrack = useCallback(() => playPlaylistTrack(-1), [playPlaylistTrack]);
 
   const pause = useCallback(() => {
     setIsPlaying(false);
@@ -122,9 +188,11 @@ export const AudioPlayerProvider = ({ children }) => {
     seek,
     setVolume,
     stop,
+    nextTrack,
+    previousTrack,
     toggleTrack,
     volume,
-  }), [close, currentTime, duration, isPlaying, pause, playTrack, resume, rewind, seek, stop, toggleTrack, track, volume]);
+  }), [close, currentTime, duration, isPlaying, nextTrack, pause, playTrack, previousTrack, resume, rewind, seek, stop, toggleTrack, track, volume]);
 
   return (
     <AudioPlayerContext.Provider value={value}>
@@ -135,7 +203,10 @@ export const AudioPlayerProvider = ({ children }) => {
         preload="metadata"
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
-        onEnded={() => setIsPlaying(false)}
+        onEnded={() => {
+          if (playlistRef.current.length) playPlaylistTrack(1);
+          else setIsPlaying(false);
+        }}
       />
       <GlobalAudioPlayer track={track} />
     </AudioPlayerContext.Provider>
@@ -155,7 +226,9 @@ const GlobalAudioPlayer = ({ track }) => {
     currentTime,
     duration,
     isPlaying,
+    nextTrack,
     pause,
+    previousTrack,
     resume,
     rewind,
     seek,
@@ -167,18 +240,23 @@ const GlobalAudioPlayer = ({ track }) => {
   if (!track) return null;
 
   return (
-    <Box
-      sx={(theme) => ({
+    <>
+      {!isExpanded && <Box aria-hidden="true" sx={{ height: { xs: 102, md: 104 }, pointerEvents: "none" }} />}
+      <Box
+        component="footer"
+        aria-label="Audio player"
+        sx={(theme) => ({
         position: "fixed",
         left: { xs: 8, md: 24 },
         right: { xs: 8, md: 24 },
         bottom: { xs: 8, md: 22 },
         zIndex: 1400,
         display: "grid",
-        gridTemplateColumns: { xs: "38px minmax(0, 1fr) auto 34px 34px", md: "56px minmax(0, 1fr) 360px 48px 48px" },
-        gap: { xs: 0.75, md: 2 },
+        gridTemplateColumns: { xs: "34px minmax(0, 1fr) auto 28px 28px", md: "56px minmax(0, 1fr) 360px 48px 48px" },
+        gridTemplateRows: "auto",
+        gap: { xs: 0.5, md: 2 },
         alignItems: "center",
-        p: { xs: 0.75, md: 1.5 },
+        p: { xs: 0.6, md: 1.5 },
         borderRadius: { xs: "14px", md: "18px" },
         background: theme.custom.clay.surfaceSoft,
         border: theme.custom.clay.border,
@@ -187,13 +265,49 @@ const GlobalAudioPlayer = ({ track }) => {
         WebkitBackdropFilter: "blur(24px) saturate(150%)",
       })}
     >
+      <Box sx={(theme) => ({
+        position: "absolute",
+        top: { xs: -46, md: "auto" },
+        right: { xs: -8, md: 0 },
+        display: { xs: "grid", md: "none" },
+        gridTemplateColumns: "42px minmax(0, 1fr) 42px",
+        alignItems: "center",
+        gap: 0.75,
+        width: { xs: "calc(100% + 16px)", md: "min(100%, 320px)" },
+        px: 1.5,
+        py: 0.5,
+        borderRadius: "12px",
+        background: theme.custom.clay.surfaceSoft,
+        border: theme.custom.clay.border,
+        boxShadow: theme.custom.clay.floating,
+        backdropFilter: "blur(24px) saturate(150%)",
+        WebkitBackdropFilter: "blur(24px) saturate(150%)",
+        "& .MuiSlider-root": { py: 0.75 },
+        "& .MuiSlider-thumb": { width: 11, height: 11 },
+      })}>
+        <Typography sx={{ fontSize: "0.7rem", color: "text.secondary", fontFamily: (theme) => theme.custom.fonts.mono }}>
+          {formatTime(currentTime)}
+        </Typography>
+        <Slider
+          size="small"
+          min={0}
+          max={duration || 0}
+          value={Math.min(currentTime, duration || 0)}
+          onChange={(e, value) => seek(Number(value))}
+          aria-label="Audio progress"
+        />
+        <Typography sx={{ fontSize: "0.7rem", color: "text.secondary", fontFamily: (theme) => theme.custom.fonts.mono, textAlign: "right" }}>
+          {formatTime(duration)}
+        </Typography>
+      </Box>
+
       <Box
         component="img"
         src={track.imageUrl || "/placeholder.jpg"}
         alt={track.title}
         sx={{
-          width: { xs: 38, md: 56 },
-          height: { xs: 38, md: 56 },
+          width: { xs: 34, md: 56 },
+          height: { xs: 34, md: 56 },
           borderRadius: { xs: "10px", md: "12px" },
           objectFit: "cover",
           bgcolor: "background.paper",
@@ -206,7 +320,7 @@ const GlobalAudioPlayer = ({ track }) => {
           to={`/products/${track.id}`}
           sx={{
           fontWeight: 700,
-          fontSize: { xs: "0.82rem", md: "1rem" },
+          fontSize: { xs: "0.76rem", md: "1rem" },
           lineHeight: 1.15,
           overflow: "hidden",
           textOverflow: "ellipsis",
@@ -219,7 +333,8 @@ const GlobalAudioPlayer = ({ track }) => {
         </Typography>
         <Box sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "40px minmax(0, 1fr) 40px" },
+          display: { xs: "none", md: "grid" },
+          gridTemplateColumns: "40px minmax(0, 1fr) 40px",
           gap: { xs: 0, md: 1 },
           alignItems: "center",
           mt: { xs: 0.15, md: 0.8 },
@@ -255,6 +370,9 @@ const GlobalAudioPlayer = ({ track }) => {
         alignItems: "center",
         justifyContent: "center",
       }}>
+        <IconButton aria-label="Previous song" onClick={previousTrack} size="small" sx={{ width: { xs: 26, md: 40 }, height: { xs: 32, md: 40 } }}>
+          <SkipPreviousIcon fontSize="small" />
+        </IconButton>
         <IconButton aria-label="Rewind 10 seconds" onClick={rewind} sx={{ display: { xs: "none", md: "inline-flex" } }}>
           <Replay10Icon fontSize="small" />
         </IconButton>
@@ -262,13 +380,16 @@ const GlobalAudioPlayer = ({ track }) => {
           aria-label={isPlaying ? "Pause" : "Play"}
           onClick={isPlaying ? pause : resume}
           sx={{
-            width: { xs: 38, md: 48 },
-            height: { xs: 38, md: 48 },
-            minWidth: { xs: 38, md: 48 },
-            minHeight: { xs: 38, md: 48 },
+            width: { xs: 34, md: 48 },
+            height: { xs: 34, md: 48 },
+            minWidth: { xs: 34, md: 48 },
+            minHeight: { xs: 34, md: 48 },
           }}
         >
           {isPlaying ? <PauseIcon /> : <PlayArrowIcon />}
+        </IconButton>
+        <IconButton aria-label="Next song" onClick={nextTrack} size="small" sx={{ width: { xs: 26, md: 40 }, height: { xs: 32, md: 40 } }}>
+          <SkipNextIcon fontSize="small" />
         </IconButton>
         <IconButton aria-label="Stop" onClick={stop} sx={{ display: { xs: "none", md: "inline-flex" } }}>
           <StopIcon fontSize="small" />
@@ -292,10 +413,10 @@ const GlobalAudioPlayer = ({ track }) => {
         aria-label="Expand audio player"
         onClick={() => setIsExpanded(true)}
         sx={{
-          width: { xs: 34, md: 48 },
-          height: { xs: 34, md: 48 },
-          minWidth: { xs: 34, md: 48 },
-          minHeight: { xs: 34, md: 48 },
+          width: { xs: 28, md: 48 },
+          height: { xs: 32, md: 48 },
+          minWidth: { xs: 28, md: 48 },
+          minHeight: { xs: 32, md: 48 },
         }}
       >
         <OpenInFullIcon sx={{ fontSize: { xs: 17, md: 20 } }} />
@@ -305,10 +426,10 @@ const GlobalAudioPlayer = ({ track }) => {
         aria-label="Close player"
         onClick={close}
         sx={{
-          width: { xs: 34, md: 48 },
-          height: { xs: 34, md: 48 },
-          minWidth: { xs: 34, md: 48 },
-          minHeight: { xs: 34, md: 48 },
+          width: { xs: 28, md: 48 },
+          height: { xs: 32, md: 48 },
+          minWidth: { xs: 28, md: 48 },
+          minHeight: { xs: 32, md: 48 },
         }}
       >
         <CloseIcon sx={{ fontSize: { xs: 18, md: 24 } }} />
@@ -367,11 +488,13 @@ const GlobalAudioPlayer = ({ track }) => {
               <Typography sx={{ fontSize: "0.72rem", color: "text.secondary", fontFamily: (theme) => theme.custom.fonts.mono, textAlign: "right" }}>{formatTime(duration)}</Typography>
             </Box>
 
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: { xs: 2, sm: 3 }, mb: 2.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: { xs: 1, sm: 2 }, mb: 2.5 }}>
+              <IconButton aria-label="Previous song" onClick={previousTrack} sx={{ width: 48, height: 48 }}><SkipPreviousIcon /></IconButton>
               <IconButton aria-label="Rewind 10 seconds" onClick={rewind} sx={{ width: 48, height: 48 }}><Replay10Icon /></IconButton>
               <IconButton aria-label={isPlaying ? "Pause" : "Play"} onClick={isPlaying ? pause : resume} sx={(theme) => ({ width: 68, height: 68, color: "primary.contrastText", background: theme.custom.gradients.brand, boxShadow: theme.custom.clay.raisedSmall, "&:hover": { background: theme.custom.gradients.brandHover, transform: "scale(1.04)" } })}>
                 {isPlaying ? <PauseIcon sx={{ fontSize: 34 }} /> : <PlayArrowIcon sx={{ fontSize: 38, ml: 0.4 }} />}
               </IconButton>
+              <IconButton aria-label="Next song" onClick={nextTrack} sx={{ width: 48, height: 48 }}><SkipNextIcon /></IconButton>
               <IconButton aria-label="Stop" onClick={stop} sx={{ width: 48, height: 48 }}><StopIcon /></IconButton>
             </Box>
 
@@ -393,6 +516,7 @@ const GlobalAudioPlayer = ({ track }) => {
           </Box>
         </DialogContent>
       </Dialog>
-    </Box>
+      </Box>
+    </>
   );
 };
