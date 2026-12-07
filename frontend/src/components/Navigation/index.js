@@ -148,32 +148,35 @@ function Navigation({ isLoaded }) {
 
           {/* ── Col 1: Logo ── */}
           <Box
-            onClick={() => history.push('/')}
+            component={NavLink}
+            to="/"
+            aria-label="dooma home"
+            onClick={() => {
+              if (history.location.pathname === '/') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
             sx={{
-              display: 'flex', alignItems: 'center', gap: 1.1,
-              cursor: 'pointer', userSelect: 'none',
-              transition: 'opacity 0.2s',
-              '&:hover': { opacity: 0.75 },
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               justifySelf: 'start',
+              cursor: 'pointer',
+              transition: 'opacity 0.2s, transform 0.2s',
+              '&:hover': { opacity: 0.86, transform: 'translateY(-1px)' },
+              '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 3 },
             }}
           >
-            <Box sx={{
-              width: 7, height: 7, borderRadius: '50%',
-              bgcolor: 'primary.main', flexShrink: 0,
-              boxShadow: (theme) => `0 0 8px ${theme.palette.primary.main}, 0 0 18px ${theme.palette.primary.main}80`,
-            }} />
-            <Typography sx={{
-              fontFamily: (theme) => theme.custom.fonts.display,
-              fontWeight: 700,
-              fontSize: { xs: '1rem', sm: '1.25rem' },
-              color: 'text.primary',
-              letterSpacing: 0,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}>
-              doomsprod
-            </Typography>
+            <Box
+              component="img"
+              src="/dooma-wordmark-pink-only.png"
+              alt="dooma"
+              sx={{
+                display: 'block',
+                width: { xs: 100, sm: 116 },
+                height: 'auto',
+              }}
+            />
           </Box>
 
           {/* ── Col 2: Nav links OR search bar — always truly centered ── */}

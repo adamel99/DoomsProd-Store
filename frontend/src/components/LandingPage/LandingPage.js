@@ -731,7 +731,7 @@ const LandingPage = () => {
             userSelect: "none",
           })}
         >
-          DOOMS
+          DOOMA
         </Typography>
 
         <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
@@ -767,14 +767,26 @@ const LandingPage = () => {
                   </Typography>
                 </Box>
 
-                <Typography variant="h1" sx={{
-                  fontSize: { xs: "3.6rem", sm: "5.2rem", md: "6.8rem", lg: "7.8rem" },
-                  lineHeight: 0.86,
-                  mb: 2.5,
-                  maxWidth: 760,
-                }}>
-                 DOOMS
-                </Typography>
+                <Box
+                  component="h1"
+                  sx={{
+                    m: 0,
+                    mb: 2.5,
+                    display: "flex",
+                    justifyContent: { xs: "center", md: "flex-start" },
+                  }}
+                >
+                  <Box
+                    component="img"
+                    src="/dooma-icon-pink.png"
+                    alt="dooma"
+                    sx={{
+                      display: "block",
+                      width: { xs: 88, sm: 104, md: 116 },
+                      height: "auto",
+                    }}
+                  />
+                </Box>
 
                 <Typography sx={{
                   fontSize: { xs: "1rem", md: "1.18rem" },

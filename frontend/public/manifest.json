@@ -1,8 +1,15 @@
 {
-  "short_name": "React Template",
-  "name": "Create React App Template",
+  "short_name": "dooma",
+  "name": "dooma | Beats & Production",
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#0D111A",
+  "background_color": "#0D111A",
+  "icons": [
+    {
+      "src": "dooma-icon-pink.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
