@@ -79,9 +79,9 @@ const ProductCard = ({ customProduct }) => {
         cursor: "pointer",
         overflow: "hidden",
         borderRadius: "16px",
-        background: theme.custom.clay.surfaceSoft,
+        backgroundColor: theme.palette.background.default,
         border: theme.custom.clay.border,
-        boxShadow: theme.custom.clay.raised,
+        boxShadow: "0 12px 28px rgba(0, 0, 0, 0.32)",
       })}
     >
       <Box sx={{
@@ -91,7 +91,7 @@ const ProductCard = ({ customProduct }) => {
         height: "100%",
         minHeight: 210,
         overflow: "hidden",
-        background: (theme) => theme.custom.gradients.surfaceCool,
+        backgroundColor: (theme) => theme.palette.background.default,
       }}>
         <Box
           component="img"
@@ -154,7 +154,7 @@ const ProductCard = ({ customProduct }) => {
                 width: { xs: 48, md: 38 },
                 height: { xs: 48, md: 38 },
                 color: "primary.main",
-                background: theme.custom.clay.surfaceSoft,
+                backgroundColor: theme.palette.background.default,
                 border: `1px solid ${theme.custom.transparent(theme.palette.primary.main, 0.3)}`,
                 boxShadow: theme.custom.clay.raisedSmall,
                 transition: theme.custom.motion.transition.interactive,

@@ -6,39 +6,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import DownloadIcon from "@mui/icons-material/Download";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
-const LiquidBackground = React.memo(() => (
-  <Box sx={{ position: "fixed", inset: 0, zIndex: 0, overflow: "hidden", pointerEvents: "none" }}>
-    <Box sx={{
-      position: "absolute", top: "-10vh", left: "-8vw",
-      width: { xs: "55vw", md: "40vw" }, height: { xs: "55vw", md: "40vw" },
-      borderRadius: "50%",
-      background: (theme) => theme.custom.effects.orb.rose,
-      filter: "blur(70px)",
-      animation: "orbF1 22s ease-in-out infinite",
-      "@keyframes orbF1": {
-        "0%,100%": { transform: "translate(0,0) scale(1)" },
-        "50%": { transform: "translate(4vw, 5vh) scale(1.07)" },
-      },
-    }} />
-    <Box sx={{
-      position: "absolute", bottom: 0, right: "-10vw",
-      width: { xs: "45vw", md: "32vw" }, height: { xs: "45vw", md: "32vw" },
-      borderRadius: "50%",
-      background: (theme) => theme.custom.effects.orb.brown,
-      filter: "blur(80px)",
-      animation: "orbF2 30s ease-in-out infinite reverse",
-      "@keyframes orbF2": {
-        "0%,100%": { transform: "translate(0,0) scale(1)" },
-        "50%": { transform: "translate(-4vw, -5vh) scale(1.1)" },
-      },
-    }} />
-    <Box sx={{
-      position: "absolute", inset: 0, opacity: 0.022,
-      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-      backgroundRepeat: "repeat", backgroundSize: "128px 128px",
-    }} />
-  </Box>
-));
+const LiquidBackground = React.memo(() => null);
 
 const GlassPanel = ({ children, sx = {}, ...rest }) => (
   <Box

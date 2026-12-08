@@ -58,7 +58,7 @@ function AboutMe() {
       sx={(theme) => ({
         minHeight: "100vh",
         color: "text.primary",
-        background: theme.custom.gradients.page,
+        backgroundColor: theme.palette.background.default,
         pt: { xs: 10, md: 14 },
         pb: { xs: 9, md: 14 },
         overflow: "hidden",

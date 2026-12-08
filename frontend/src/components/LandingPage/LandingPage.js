@@ -52,12 +52,6 @@ const testimonials = [
   },
 ];
 
-const stats = [
-  { label: "Premium Beats", value: "500+" },
-  { label: "Happy Artists", value: "1K+" },
-  { label: "Downloads", value: "10K+" },
-];
-
 const tickerItems = [
   "TRAP · DRILL · R&B · LOFI",
   "WAV + TRACKED STEMS",
@@ -66,45 +60,7 @@ const tickerItems = [
   "MIXED & MASTERED IN-HOUSE",
 ];
 
-const LiquidBackground = React.memo(() => (
-  <Box sx={{ position: "fixed", inset: 0, zIndex: 0, overflow: "hidden", pointerEvents: "none" }}>
-    <Box sx={{
-      position: "absolute", inset: 0, opacity: 0.022,
-      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-      backgroundRepeat: "repeat", backgroundSize: "128px 128px",
-    }} />
-    <Box sx={(theme) => ({
-      position: "absolute",
-      inset: 0,
-      background: theme.custom.gradients.pageFade,
-    })} />
-    <Box sx={(theme) => ({
-      position: "absolute",
-      inset: 0,
-      background:
-        "linear-gradient(145deg, rgba(255,255,255,0.032) 0%, transparent 30%, rgba(0,0,0,0.16) 100%)",
-      boxShadow:
-        "inset 18px 18px 48px rgba(255,255,255,0.018), inset -30px -34px 68px rgba(0,0,0,0.24)",
-      opacity: 0.82,
-    })} />
-    <Box sx={(theme) => ({
-      position: "absolute",
-      inset: 0,
-      opacity: 0.2,
-      backgroundImage:
-        "repeating-linear-gradient(135deg, transparent 0 118px, rgba(255,255,255,0.024) 118px 119px, transparent 119px 238px)",
-      maskImage: "linear-gradient(180deg, transparent 0%, #000 12%, #000 64%, transparent 100%)",
-      WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 12%, #000 64%, transparent 100%)",
-    })} />
-    <Box sx={{
-      position: "absolute",
-      inset: 0,
-      background:
-        "radial-gradient(ellipse at top, rgba(255,87,159,0.075), transparent 48%), radial-gradient(ellipse at bottom, rgba(0,145,173,0.055), transparent 52%)",
-      opacity: 0.68,
-    }} />
-  </Box>
-));
+const LiquidBackground = React.memo(() => null);
 
 const AccentRule = ({ width = 40, sx = {} }) => (
   <Box sx={(theme) => ({
@@ -124,7 +80,7 @@ const HeroArtwork = ({ product, onPlay, isPlaying }) => {
   return (
     <Box sx={(theme) => ({
       position: "relative",
-      minHeight: { xs: 430, sm: 500, md: 600 },
+      minHeight: { xs: 400, sm: 460, md: 510 },
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -507,7 +463,7 @@ const InteractiveFeatureSection = ({ history, testimonials }) => {
   const menuItems = ["Browse Beats", "Meet the Creator", "Licenses & Terms"];
 
   return (
-    <Box sx={{ position: "relative", zIndex: 2, py: { xs: 6, md: 8 } }}>
+    <Box sx={{ position: "relative", zIndex: 2, py: { xs: 4, md: 6 } }}>
       <Container maxWidth="lg">
         <Box sx={{
           borderTop: (theme) => theme.custom.clay.hairline,
@@ -706,36 +662,14 @@ const LandingPage = () => {
       <Box sx={{
         position: "relative",
         zIndex: 2,
-        pt: { xs: 10, md: 12 },
-        pb: { xs: 7, md: 10 },
-        minHeight: { md: "calc(100vh - 12px)" },
+        pt: { xs: 9, md: 10 },
+        pb: { xs: 4, md: 5 },
         display: "flex",
         alignItems: "center",
         overflow: "hidden",
       }}>
-        <Typography
-          aria-hidden="true"
-          sx={(theme) => ({
-            position: "absolute",
-            top: { xs: 64, md: 40 },
-            left: "50%",
-            transform: "translateX(-50%)",
-            fontFamily: theme.custom.fonts.display,
-            fontWeight: 700,
-            fontSize: { xs: "5.4rem", sm: "8.5rem", md: "13.8rem", lg: "17rem" },
-            lineHeight: 0.78,
-            letterSpacing: 0,
-            color: theme.custom.transparent(theme.custom.colors.ink, 0.055),
-            whiteSpace: "nowrap",
-            pointerEvents: "none",
-            userSelect: "none",
-          })}
-        >
-          DOOMA
-        </Typography>
-
         <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
-          <Grid container spacing={{ xs: 5, md: 8, lg: 10 }} alignItems="center">
+          <Grid container spacing={{ xs: 4, md: 6, lg: 7 }} alignItems="center">
             <Grid item xs={12} md={6}>
               <Box sx={{
                 maxWidth: 610,
@@ -778,11 +712,11 @@ const LandingPage = () => {
                 >
                   <Box
                     component="img"
-                    src="/dooma-icon-pink.png"
+                    src="/dooma-wordmark-pink-only.png"
                     alt="dooma"
                     sx={{
                       display: "block",
-                      width: { xs: 88, sm: 104, md: 116 },
+                      width: { xs: 176, sm: 206, md: 230 },
                       height: "auto",
                     }}
                   />
@@ -894,66 +828,22 @@ const LandingPage = () => {
             </Grid>
           </Grid>
 
-          <Box sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" },
-            gap: { xs: 2, md: 2.5 },
-            mt: { xs: 5, md: 7 },
-            position: "relative",
-            zIndex: 5,
-          }}>
-            {stats.map((stat) => (
-              <Box
-                key={stat.label}
-                sx={{
-                  p: { xs: 2.2, md: 2.8 },
-                  minHeight: { xs: 106, md: 124 },
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                  textAlign: { xs: "center", sm: "left" },
-                }}
-              >
-                <Typography sx={{
-                  fontFamily: (theme) => theme.custom.fonts.display,
-                  fontWeight: 700,
-                  fontSize: { xs: "2.15rem", md: "2.7rem" },
-                  lineHeight: 0.9,
-                  color: "text.primary",
-                  mb: 1,
-                }}>
-                  {stat.value}
-                </Typography>
-                <Typography sx={{
-                  fontFamily: (theme) => theme.custom.fonts.mono,
-                  color: "text.secondary",
-                  fontSize: "0.7rem",
-                  letterSpacing: "1.5px",
-                  textTransform: "uppercase",
-                }}>
-                  {stat.label}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
-
-          <Box sx={{ mt: { xs: 5, md: 7 } }}>
+          <Box sx={{ mt: { xs: 4, md: 5 } }}>
             <StatusTicker />
           </Box>
         </Container>
       </Box>
 
       {/* ── PLUGIN SHOWCASE ──────────────────────────────────────────────── */}
-      <Box sx={{ position: "relative", zIndex: 2, py: { xs: 9, md: 13 } }}>
+      <Box sx={{ position: "relative", zIndex: 2, pt: { xs: 3, md: 4 }, pb: { xs: 7, md: 9 } }}>
         <Container maxWidth="lg">
           <Box sx={{
             display: "flex", alignItems: "flex-end",
-            justifyContent: "space-between", mb: { xs: 5, md: 7 },
-            flexWrap: "wrap", gap: { xs: 2.5, md: 3 }, pb: 4,
+            justifyContent: "space-between", mb: { xs: 3, md: 4 },
+            flexWrap: "wrap", gap: { xs: 2.5, md: 3 }, pb: { xs: 2, md: 2.5 },
             borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
           }}>
             <Box>
-              <AccentRule width={32} sx={{ mb: 2 }} />
               <Typography sx={{
                 fontFamily: (theme) => theme.custom.fonts.mono, fontSize: "0.7rem",
                 fontWeight: 500, letterSpacing: "3px",
@@ -1010,7 +900,7 @@ const LandingPage = () => {
       <InteractiveFeatureSection history={history} testimonials={testimonials} />
 
       {/* ── FINAL CTA ────────────────────────────────────────────────────── */}
-      <Box sx={{ position: "relative", zIndex: 2, py: { xs: 10, md: 15 } }}>
+      <Box sx={{ position: "relative", zIndex: 2, py: { xs: 6, md: 8 } }}>
         <Container maxWidth="lg">
           <Box
             component="section"
@@ -1044,7 +934,8 @@ const LandingPage = () => {
                   display: "block",
                   width: "100%",
                   height: "100%",
-                  objectFit: "fill",
+                  objectFit: "contain",
+                  objectPosition: "center",
                 }}
               />
             </Box>

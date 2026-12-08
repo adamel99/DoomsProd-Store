@@ -500,7 +500,6 @@ const AdminOrders = () => {
       overflowX: "hidden",
       pt: { xs: 5, md: 7 },
       pb: { xs: 8, md: 11 },
-      backgroundImage: "radial-gradient(ellipse at 8% 0%, rgba(228,34,120,0.09), transparent 34rem), radial-gradient(ellipse at 100% 22%, rgba(67,113,165,0.07), transparent 30rem)",
     }}>
       <Container maxWidth="xl" sx={{ maxWidth: "1480px !important" }}>
         <Box sx={{

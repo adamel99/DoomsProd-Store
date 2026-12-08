@@ -449,7 +449,7 @@ const GlobalAudioPlayer = ({ track }) => {
           sx: (theme) => ({
             color: "text.primary",
             backgroundColor: theme.custom.colors.clayDeep,
-            backgroundImage: "radial-gradient(ellipse at 50% 20%, rgba(255,87,159,0.2), transparent 48%), linear-gradient(145deg, rgba(255,255,255,0.04), transparent 48%)",
+            backgroundImage: "none",
             transformOrigin: "50% calc(100% - 42px)",
           }),
         }}

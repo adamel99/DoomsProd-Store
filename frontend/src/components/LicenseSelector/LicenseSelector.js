@@ -9,88 +9,19 @@ import GavelIcon from "@mui/icons-material/Gavel";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 // ─── Animated Liquid Background (matches LandingPage exactly) ───────────────
-const LiquidBackground = React.memo(() => (
-  <Box
-    sx={{
-      position: "fixed",
-      inset: 0,
-      zIndex: 0,
-      overflow: "hidden",
-      pointerEvents: "none",
-    }}
-  >
-    {/* Primary crimson orb */}
-    <Box sx={{
-      position: "absolute",
-      top: "-15vh",
-      left: "-10vw",
-      width: { xs: "60vw", md: "45vw" },
-      height: { xs: "60vw", md: "45vw" },
-      borderRadius: "50%",
-      background: (theme) => theme.custom.effects.orb.rose,
-      filter: "blur(60px)",
-      animation: "orbFloat1 22s ease-in-out infinite",
-      "@keyframes orbFloat1": {
-        "0%,100%": { transform: "translate(0,0) scale(1)" },
-        "33%": { transform: "translate(4vw, 6vh) scale(1.08)" },
-        "66%": { transform: "translate(-3vw, 3vh) scale(0.95)" },
-      },
-    }} />
-
-    {/* Deep rose secondary */}
-    <Box sx={{
-      position: "absolute",
-      bottom: "5vh",
-      right: "-12vw",
-      width: { xs: "55vw", md: "38vw" },
-      height: { xs: "55vw", md: "38vw" },
-      borderRadius: "50%",
-      background: (theme) => theme.custom.effects.orb.brown,
-      filter: "blur(70px)",
-      animation: "orbFloat2 28s ease-in-out infinite reverse",
-      "@keyframes orbFloat2": {
-        "0%,100%": { transform: "translate(0,0) scale(1)" },
-        "50%": { transform: "translate(-5vw, -4vh) scale(1.1)" },
-      },
-    }} />
-
-    {/* Accent depth orb */}
-    <Box sx={{
-      position: "absolute",
-      top: "40vh",
-      left: "30vw",
-      width: { xs: "40vw", md: "28vw" },
-      height: { xs: "40vw", md: "28vw" },
-      borderRadius: "50%",
-      background: (theme) => `radial-gradient(circle, ${theme.palette.primary.main}18 0%, transparent 70%)`,
-      filter: "blur(80px)",
-      animation: "orbFloat3 35s ease-in-out infinite",
-      "@keyframes orbFloat3": {
-        "0%,100%": { transform: "translate(0,0)" },
-        "50%": { transform: "translate(6vw, -8vh)" },
-      },
-    }} />
-
-    {/* Noise grain overlay */}
-    <Box sx={{
-      position: "absolute",
-      inset: 0,
-      opacity: 0.025,
-      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-      backgroundRepeat: "repeat",
-      backgroundSize: "128px 128px",
-    }} />
-  </Box>
-));
+const LiquidBackground = React.memo(() => null);
 
 // ─── Glass Panel ─────────────────────────────────────────────────────────────
 const GlassPanel = ({ children, sx = {}, ...rest }) => (
   <Box
-    sx={(theme) => ({
-      ...theme.custom.patterns.surface.raised,
-      borderRadius: "var(--radius-panel)",
+    sx={{
+      background: "#000000",
+      border: "1px solid #171717",
+      borderRadius: "18px",
+      boxShadow: "none",
+      color: "text.primary",
       ...sx,
-    })}
+    }}
     {...rest}
   >
     {children}

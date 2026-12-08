@@ -87,9 +87,8 @@ const colorRoles = {
 };
 
 const gradients = {
-  page:
-    `radial-gradient(circle at 10% 9%, ${transparent(colors.coral, 0.18)} 0 13rem, transparent 28rem), radial-gradient(circle at 84% 10%, ${transparent(colors.blue, 0.1)} 0 12rem, transparent 26rem), linear-gradient(135deg, ${colors.linen} 0%, ${colors.clayDeep} 100%)`,
-  pageFade: `linear-gradient(180deg, rgba(0,0,0,0) 0%, ${transparent(colors.linen, 0.78)} 58%, ${colors.linen} 100%)`,
+  page: colors.linen,
+  pageFade: colors.linen,
   surface:
     `radial-gradient(circle at 24% 20%, ${transparent(colors.ink, 0.045)}, transparent 34%), linear-gradient(145deg, ${colors.clay} 0%, ${colors.clayDeep} 100%)`,
   surfaceSoft:
@@ -564,7 +563,7 @@ const theme = createTheme({
           margin: 0;
           padding: 0;
           overflow-x: hidden;
-          background: ${gradients.page};
+          background: ${colors.linen};
           background-attachment: fixed;
           color: ${colors.ink};
           font-synthesis: none;
